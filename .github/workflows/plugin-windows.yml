@@ -32,7 +32,11 @@ jobs:
           Get-ChildItem -Path plugin/build -Recurse -Directory -Filter *.vst3 |
             Where-Object { $_.FullName -match 'Release\\VST3\\[^\\]+\.vst3$' } |
             ForEach-Object { Copy-Item $_.FullName -Destination out -Recurse; Write-Host "found $($_.FullName)" }
-          Get-ChildItem out -Recurse | Select-Object -First 40 | ForEach-Object { $_.FullName }
+          foreach ($n in "Bricklab Studio.vst3", "Bricklab Studio MIDI.vst3") {
+            if (-not (Test-Path "out/$n/Contents/x86_64-win/$n")) { throw "missing $n binary" } }
+          $snd = (Get-ChildItem "out/Bricklab Studio.vst3/Contents/Resources/Sounds" -Recurse -File).Count
+          Write-Host "strum sounds bundled: $snd files"
+          if ($snd -lt 10) { throw "the strum sounds are missing from the bundle" }
 
       - name: Validate with pluginval
         shell: pwsh
@@ -42,8 +46,11 @@ jobs:
           $ok = $true
           foreach ($p in Get-ChildItem out -Directory -Filter *.vst3) {
             Write-Host "=== $($p.Name)"
-            & pluginval/pluginval.exe --strictness-level 5 --skip-gui-tests --validate-in-process --output-dir logs --validate "$($p.FullName)"
-            if ($LASTEXITCODE -ne 0) { $ok = $false }
+            # pluginval is a GUI-subsystem exe, so wait for it explicitly to get its exit code
+            $r = Start-Process pluginval/pluginval.exe -Wait -PassThru -NoNewWindow -ArgumentList @(
+              "--strictness-level", "5", "--skip-gui-tests", "--validate-in-process", "--output-dir", "logs", "--validate", "`"$($p.FullName)`"")
+            Write-Host "exit code $($r.ExitCode)"
+            if ($r.ExitCode -ne 0) { $ok = $false }
           }
           if (-not $ok) { exit 1 }
 
