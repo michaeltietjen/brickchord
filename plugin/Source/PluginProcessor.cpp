@@ -1285,6 +1285,7 @@ void BricklabStudioProcessor::processBlockBypassed(juce::AudioBuffer<float>& buf
 
 void BricklabStudioProcessor::getStateInformation(juce::MemoryBlock& destData) {
     params.state.setProperty("curves", juce::String(glide.curves.toString()), nullptr);   // the MPE editor's curves
+    params.state.setProperty("stateVersion", 1, nullptr);   // bump when the saved format changes, and migrate older versions in setStateInformation
     if (auto xml = params.copyState().createXml()) copyXmlToBinary(*xml, destData);
 }
 

@@ -8,7 +8,7 @@ let outPath = args.count > 1 ? args[1] : "/tmp/brick.wav"
 let sound = args.count > 2 ? Float(args[2]) ?? 0 : 0
 let rate = args.count > 3 ? Double(args[3]) ?? 48000 : 48000
 let desc = AudioComponentDescription(componentType: kAudioUnitType_MusicDevice, componentSubType: 0x42726b6c /* Brkl */,
-                                     componentManufacturer: 0x4d746965 /* Mtie */, componentFlags: 0, componentFlagsMask: 0)
+                                     componentManufacturer: 0x42726b73 /* Brks */, componentFlags: 0, componentFlagsMask: 0)
 let engine = AVAudioEngine()
 let sem = DispatchSemaphore(value: 0)
 var inst: AVAudioUnitMIDIInstrument?

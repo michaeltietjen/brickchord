@@ -4,7 +4,7 @@ import AVFoundation
 import AudioToolbox
 
 let desc = AudioComponentDescription(componentType: kAudioUnitType_MusicDevice, componentSubType: 0x42726b6c /* Brkl */,
-                                     componentManufacturer: 0x4d746965 /* Mtie */, componentFlags: 0, componentFlagsMask: 0)
+                                     componentManufacturer: 0x42726b73 /* Brks */, componentFlags: 0, componentFlagsMask: 0)
 let engine = AVAudioEngine()
 let sem = DispatchSemaphore(value: 0)
 var inst: AVAudioUnitMIDIInstrument?

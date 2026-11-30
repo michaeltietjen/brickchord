@@ -4,7 +4,7 @@ import AVFoundation
 import AudioToolbox
 
 let desc = AudioComponentDescription(componentType: kAudioUnitType_MIDIProcessor, componentSubType: 0x42726b4d /* BrkM */,
-                                     componentManufacturer: 0x4d746965 /* Mtie */, componentFlags: 0, componentFlagsMask: 0)
+                                     componentManufacturer: 0x42726b73 /* Brks */, componentFlags: 0, componentFlagsMask: 0)
 var unit: AUAudioUnit?
 let sem = DispatchSemaphore(value: 0)
 AUAudioUnit.instantiate(with: desc, options: []) { au, err in unit = au; if let err = err { print("load failed:", err) }; sem.signal() }

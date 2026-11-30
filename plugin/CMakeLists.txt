@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 3.22)
 # set before project(): macOS 12 and up, Apple silicon and Intel
 set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
-project(BricklabStudio VERSION 0.1.0)
+project(BricklabStudio VERSION 0.9.0)
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -18,8 +18,8 @@ add_subdirectory(${JUCE_DIR} JUCE)
 
 juce_add_plugin(BricklabStudio
     COMPANY_NAME "Bricklab Studios"
-    BUNDLE_ID "io.github.michaeltietjen.bricklabstudio"
-    PLUGIN_MANUFACTURER_CODE Mtie
+    BUNDLE_ID "com.bricklabstudios.studio"
+    PLUGIN_MANUFACTURER_CODE Brks
     PLUGIN_CODE Brkl
     FORMATS AU VST3 Standalone
     PRODUCT_NAME "Bricklab Studio"
@@ -37,8 +37,8 @@ juce_add_plugin(BricklabStudio
 # and, for Logic, a MIDI FX that only sends its chords to the instrument after it
 juce_add_plugin(BricklabStudioMIDI
     COMPANY_NAME "Bricklab Studios"
-    BUNDLE_ID "io.github.michaeltietjen.bricklabstudiomidi"
-    PLUGIN_MANUFACTURER_CODE Mtie
+    BUNDLE_ID "com.bricklabstudios.studio.midi"
+    PLUGIN_MANUFACTURER_CODE Brks
     PLUGIN_CODE BrkM
     FORMATS AU
     PRODUCT_NAME "Bricklab Studio MIDI"
@@ -55,8 +55,8 @@ juce_add_plugin(BricklabStudioMIDI
 # other tracks take (VST3 has no MIDI FX slot in most of them)
 juce_add_plugin(BricklabStudioMIDIVST
     COMPANY_NAME "Bricklab Studios"
-    BUNDLE_ID "io.github.michaeltietjen.bricklabstudiomidivst"
-    PLUGIN_MANUFACTURER_CODE Mtie
+    BUNDLE_ID "com.bricklabstudios.studio.midivst"
+    PLUGIN_MANUFACTURER_CODE Brks
     PLUGIN_CODE BrkV
     FORMATS VST3
     PRODUCT_NAME "Bricklab Studio MIDI"

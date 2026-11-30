@@ -17,7 +17,7 @@ chord, keys held together play that exact chord). Lab, Glide and Chop come next.
 (If xcode-select points at the Command Line Tools, prefix both with
 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.) The AU and VST3 are copied
 to ~/Library/Audio/Plug-Ins after the build; it runs on macOS 12 and up.
-`auval -v aumu Brkl Mtie` validates the AU, and `tests/authost.swift` loads it like a DAW,
+`auval -v aumu Brkl Brks` validates the AU, and `tests/authost.swift` loads it like a DAW,
 plays MIDI into it offline and prints the level:
 
     swiftc -O tests/authost.swift -o authost && ./authost
