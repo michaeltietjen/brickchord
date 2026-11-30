@@ -1,0 +1,59 @@
+# Builds Bricklab Studio's Windows VST3s (the instrument and the MIDI version), checks them
+# with pluginval, and keeps them as a zip under the run's artifacts.
+name: Bricklab Studio (Windows VST3)
+
+on:
+  push:
+    paths: ["plugin/**", ".github/workflows/plugin-windows.yml"]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get JUCE 8.0.10
+        run: git clone --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git "${{ github.workspace }}/JUCE"
+
+      - name: Configure
+        working-directory: plugin
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64 -DJUCE_DIR="${{ github.workspace }}/JUCE"
+
+      - name: Build
+        working-directory: plugin
+        run: cmake --build build --config Release --parallel --target BricklabStudio_VST3 BricklabStudioMIDIVST_VST3
+
+      - name: Collect the plugins
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Get-ChildItem -Path plugin/build -Recurse -Directory -Filter *.vst3 |
+            Where-Object { $_.FullName -match 'Release\\VST3\\[^\\]+\.vst3$' } |
+            ForEach-Object { Copy-Item $_.FullName -Destination out -Recurse; Write-Host "found $($_.FullName)" }
+          Get-ChildItem out -Recurse | Select-Object -First 40 | ForEach-Object { $_.FullName }
+
+      - name: Validate with pluginval
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pluginval.zip
+          Expand-Archive pluginval.zip -DestinationPath pluginval
+          $ok = $true
+          foreach ($p in Get-ChildItem out -Directory -Filter *.vst3) {
+            Write-Host "=== $($p.Name)"
+            & pluginval/pluginval.exe --strictness-level 5 --skip-gui-tests --validate-in-process --output-dir logs --validate "$($p.FullName)"
+            if ($LASTEXITCODE -ne 0) { $ok = $false }
+          }
+          if (-not $ok) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BricklabStudio-Windows-VST3
+          path: out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pluginval-logs
+          path: logs
+          if-no-files-found: ignore

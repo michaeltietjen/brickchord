@@ -10,6 +10,18 @@ set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
 project(BricklabStudio VERSION 0.9.0)
 
 set(CMAKE_CXX_STANDARD 17)
+# Windows: the C++ runtime is linked in, so users don't need the Visual C++ redistributable.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+# macOS gets AU, VST3 and the standalone app; Windows gets VST3. The installed copy is
+# only made on the Mac (on Windows that folder needs admin rights; the installer does it).
+if(APPLE)
+    set(BS_FORMATS AU VST3 Standalone)
+    set(BS_COPY TRUE)
+else()
+    set(BS_FORMATS VST3)
+    set(BS_COPY FALSE)
+endif()
 
 if(NOT JUCE_DIR)
     set(JUCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../JUCE")
@@ -21,7 +33,7 @@ juce_add_plugin(BricklabStudio
     BUNDLE_ID "com.bricklabstudios.studio"
     PLUGIN_MANUFACTURER_CODE Brks
     PLUGIN_CODE Brkl
-    FORMATS AU VST3 Standalone
+    FORMATS ${BS_FORMATS}
     PRODUCT_NAME "Bricklab Studio"
     DESCRIPTION "The Brick suite: chords, songs, glides and chops"
     IS_SYNTH TRUE
@@ -31,10 +43,11 @@ juce_add_plugin(BricklabStudio
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     AU_MAIN_TYPE kAudioUnitType_MusicDevice
     VST3_CATEGORIES Instrument Synth
-    COPY_PLUGIN_AFTER_BUILD TRUE)
+    COPY_PLUGIN_AFTER_BUILD ${BS_COPY})
 
 # the same code, built twice: the instrument (AU, VST3, Standalone; MIDI out included)
 # and, for Logic, a MIDI FX that only sends its chords to the instrument after it
+if(APPLE)
 juce_add_plugin(BricklabStudioMIDI
     COMPANY_NAME "Bricklab Studios"
     BUNDLE_ID "com.bricklabstudios.studio.midi"
@@ -49,7 +62,8 @@ juce_add_plugin(BricklabStudioMIDI
     IS_MIDI_EFFECT TRUE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     AU_MAIN_TYPE kAudioUnitType_MIDIProcessor
-    COPY_PLUGIN_AFTER_BUILD TRUE)
+    COPY_PLUGIN_AFTER_BUILD ${BS_COPY})
+endif()
 
 # and for the VST3 hosts: the MIDI build as an instrument with a silent output, whose MIDI
 # other tracks take (VST3 has no MIDI FX slot in most of them)
@@ -67,7 +81,7 @@ juce_add_plugin(BricklabStudioMIDIVST
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     VST3_CATEGORIES Instrument Generator
-    COPY_PLUGIN_AFTER_BUILD TRUE)
+    COPY_PLUGIN_AFTER_BUILD ${BS_COPY})
 
 # The Cloud and the sympathetic strings (Source/fx), built on open-source engines (MIT: third_party/eurorack).
 set(EURO ${CMAKE_CURRENT_SOURCE_DIR}/third_party/eurorack)
@@ -80,10 +94,19 @@ add_library(BrickFx STATIC
     Source/fx/Fx.cpp)
 target_include_directories(BrickFx PRIVATE ${EURO})
 target_compile_definitions(BrickFx PRIVATE TEST=1)
-target_compile_options(BrickFx PRIVATE -w -O2)
+if(MSVC)
+    target_compile_options(BrickFx PRIVATE /w /O2)
+    target_compile_definitions(BrickFx PRIVATE _USE_MATH_DEFINES NOMINMAX)
+else()
+    target_compile_options(BrickFx PRIVATE -w -O2)
+endif()
 set_target_properties(BrickFx PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-foreach(t BricklabStudio BricklabStudioMIDI BricklabStudioMIDIVST)
+set(BS_TARGETS BricklabStudio BricklabStudioMIDIVST)
+if(APPLE)
+    list(APPEND BS_TARGETS BricklabStudioMIDI)
+endif()
+foreach(t ${BS_TARGETS})
     target_sources(${t} PRIVATE
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
@@ -94,19 +117,24 @@ foreach(t BricklabStudio BricklabStudioMIDI BricklabStudioMIDIVST)
     target_compile_definitions(${t} PUBLIC
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
-        JUCE_VST3_CAN_REPLACE_VST2=0)
+        JUCE_VST3_CAN_REPLACE_VST2=0
+        $<$<BOOL:${WIN32}>:_USE_MATH_DEFINES>
+        $<$<BOOL:${WIN32}>:NOMINMAX>)
     target_link_libraries(${t}
         PRIVATE juce::juce_audio_utils juce::juce_dsp BrickFx
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 endforeach()
-target_compile_definitions(BricklabStudioMIDI PRIVATE BRICK_MIDI_FX=1)
+if(APPLE)
+    target_compile_definitions(BricklabStudioMIDI PRIVATE BRICK_MIDI_FX=1)
+endif()
 target_compile_definitions(BricklabStudioMIDIVST PRIVATE BRICK_MIDI_FX=1 BRICK_SILENT_BUS=1)
 
 # The recorded strum instruments (plugin/sounds: CC0 recordings from VSCO 2 Community Edition and VCSL) go into
 # the instrument's Resources/Sounds, in the build and in the copies the build installs.
-foreach(fmt AU VST3 Standalone)
+# (Contents/MacOS on the Mac, Contents/x86_64-win on Windows: Resources sits next to either)
+foreach(fmt ${BS_FORMATS})
   add_custom_command(TARGET BricklabStudio_${fmt} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/sounds" "$<TARGET_BUNDLE_DIR:BricklabStudio_${fmt}>/Contents/Resources/Sounds")
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/sounds" "$<TARGET_FILE_DIR:BricklabStudio_${fmt}>/../Resources/Sounds")
 endforeach()
 if(APPLE)
   add_custom_command(TARGET BricklabStudio_AU POST_BUILD
