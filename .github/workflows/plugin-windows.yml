@@ -16,9 +16,10 @@ jobs:
       - name: Get JUCE 8.0.10
         run: git clone --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git "${{ github.workspace }}/JUCE"
 
+      # clang-cl, not MSVC: the Mutable Instruments DSP (third_party/eurorack) uses GCC attributes
       - name: Configure
         working-directory: plugin
-        run: cmake -B build -A x64 -DJUCE_DIR="${{ github.workspace }}/JUCE"
+        run: cmake -B build -A x64 -T ClangCL -DJUCE_DIR="${{ github.workspace }}/JUCE"
 
       - name: Build
         working-directory: plugin
