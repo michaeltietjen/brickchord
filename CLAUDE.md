@@ -54,3 +54,6 @@ Read this first. It is the handoff from the session that built the app (Nov 2026
   - Samples: record/load, granular, time stretch, LFOs. Note: Michael also has a separate app, GrainBrick, in `/roms/ports/grainbrick-beta/`, built with native .so modules (granular, SoundTouch). Heavy DSP like that likely needs compiled code on this CPU.
 - Earlier ideas: MIDI in/out over USB-C (needs checking whether KNULLI supports USB gadget mode), Chord Hero rhythm game, Ear Trainer.
 - Before adding heavy real-time DSP, check the Brick's `profile` lines for headroom.
+
+## Bricklab Studio (the plugin)
+- Lives in its own private repo: github.com/michaeltietjen/bricklab-studio, cloned at `~/bricklab-studio`. It moved out of `plugin/` here on Dec 4, 2026, with its history, so it can be sold later under the JUCE Starter licence. Its Windows VST3 builds on that repo's own workflow. `~/BrickchordBuild/sync.sh` copies into it.
