@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.7.1 (Dec 12, 2026): starts on newer PortMaster firmwares
+- All four apps: fixed the apps closing at launch on firmwares whose system libffi is newer than PortMaster's Python 3.11 runtime expects (log: `ImportError: libffi.so.7`), reported on an Anbernic RG35XX Pro. The engine no longer loads Python's ctypes at startup; only the optional SDL callback output uses it, and the default audio output never did.
+
 ## v0.7.0 (Nov 27, 2026): colour chords and crossing voices
 - Brickchord and Bricklab: **Chord colour** (Settings > Chords; in Bricklab, a Chord track's tab). The buttons play Open, Sus2, Quartal, Lydian, Minor 11, Major 9, Fifths or Cluster on each chord's root, voiced as the shape itself and spread wide. A held modifier (7th, sus4, 9th, flip, a stick chord) still plays its own chord. The same shapes as Bricklab Studio's Chord page.
 - Brickglide: **Crossing** (Settings > Chords): No crossing, Auto cross, Swap middle, Outside in, Mirror, Rotate up, Rotate down and Mirror all. The next chord's notes are dealt out again, so some voices rise while others fall and pass through each other, and they land on the same chord. Auto cross holds the shared notes and makes the moving voices trade ends.

@@ -9,7 +9,6 @@ convolution) and a tempo-synced ping-pong delay run on the whole mix.
 The UI thread only posts commands; the audio thread owns all state.
 """
 import collections
-import ctypes
 import glob
 import heapq
 import math
@@ -2864,6 +2863,10 @@ class Engine:
         raise RuntimeError("no audio output: %s" % last)
 
     def _init_sdl_audio(self):
+        # ctypes is imported here, not at the top: some Python runtimes (PortMaster's
+        # python_3.11 on newer firmware) can't load it (libffi.so.7 missing), and the
+        # default "stream" output never needs it.
+        import ctypes
         cands = ["libSDL2-2.0.so.0", "libSDL2.so"]
         try:
             import pygame
