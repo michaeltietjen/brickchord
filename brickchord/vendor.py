@@ -1,7 +1,9 @@
 # Brickchord library setup.
 #
-# KNULLI (TrimUI Brick) build: _vendor/ holds one unpacked NumPy, pygame comes
-# from the system.
+# KNULLI (TrimUI Brick) build: _vendor/ holds one unpacked NumPy, for the Python 3.12
+# of the public KNULLI, and pygame comes from the system. Newer KNULLI builds (the
+# Brick Pro's) have Python 3.14, which can't load it: for those, _vendor/wheels/ holds
+# NumPy for the later versions, and the right one is unpacked on first launch.
 #
 # R36Max / ArkOS-family build: _vendor/wheels/ holds NumPy and pygame wheels for
 # several Python versions (aarch64). On first launch the pair matching this
@@ -41,9 +43,19 @@ def _unpack(whl, dest):
     os.replace(tmp, dest)
 
 
+def _unpacked_fits():
+    """Is the unpacked NumPy in _vendor/ built for the Python that is running?"""
+    have = []
+    for d in ("core", "_core"):
+        p = os.path.join(VENDOR, "numpy", d)
+        if os.path.isdir(p):
+            have += [m.group(1) for m in (re.match(r"_multiarray_umath\.cpython-(\d+)", f) for f in os.listdir(p)) if m]
+    return not have or "%d%d" % sys.version_info[:2] in have
+
+
 def setup(need_pygame=True):
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
-    if os.path.isdir(os.path.join(VENDOR, "numpy")):          # KNULLI layout
+    if os.path.isdir(os.path.join(VENDOR, "numpy")) and _unpacked_fits():   # KNULLI layout
         sys.path.insert(0, VENDOR)
         return
     wheels = os.path.join(VENDOR, "wheels")

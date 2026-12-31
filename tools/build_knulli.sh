@@ -2,16 +2,22 @@
 # Build the KNULLI release zips (TrimUI Brick Pro and other KNULLI devices):
 #   dist/brickchord-<ver>-knulli.zip, bricklab, brickglide and brickchop
 # Each holds the app folder (code, kits, demos, samples, NumPy for Python 3.12
-# aarch64), its launcher and its menu artwork, laid out like roms/ports.
+# aarch64, and NumPy wheels for 3.13 and 3.14, which newer KNULLI builds have), its launcher and its menu artwork, laid out like roms/ports.
 # Usage: tools/build_knulli.sh [version]
 set -e
-VER="${1:-v0.7.1}"
+VER="${1:-v0.7.2}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/dist"
 mkdir -p "$OUT"
 WHL="$(mktemp -d)"
 python3 -m pip download -q --only-binary=:all: --no-deps --platform manylinux2014_aarch64 \
     --implementation cp --python-version 312 -d "$WHL" numpy==1.26.4
+# unpacked on the device at first launch, where its Python is one of these (vendor.py)
+mkdir -p "$WHL/later"
+python3 -m pip download -q --only-binary=:all: --no-deps --platform manylinux2014_aarch64 \
+    --implementation cp --python-version 313 -d "$WHL/later" numpy==2.2.6
+python3 -m pip download -q --only-binary=:all: --no-deps --platform manylinux_2_27_aarch64 --platform manylinux_2_28_aarch64 \
+    --implementation cp --python-version 314 -d "$WHL/later" numpy==2.3.5
 
 build() {   # build <folder name> <launcher> <edition or empty> <image prefix>
     local NAME="$1" SH="$2" ED="$3" IMG="$4"
@@ -27,6 +33,7 @@ build() {   # build <folder name> <launcher> <edition or empty> <image prefix>
     cp "$ROOT/LICENSE" "$APP/LICENSE.txt"
     [ -n "$ED" ] && printf '%s\n' "$ED" > "$APP/edition.txt"
     (cd "$APP/_vendor" && unzip -q "$WHL"/numpy-*.whl -x 'numpy/*/tests/*' 'numpy/tests/*' 'numpy/typing/tests/*')
+    mkdir -p "$APP/_vendor/wheels" && cp "$WHL"/later/*.whl "$APP/_vendor/wheels/"
     cp "$ROOT/$SH" "$STAGE/"
     chmod +x "$STAGE/$SH"
     cp "$ROOT/docs/$IMG-image.png" "$ROOT/docs/$IMG-marquee.png" "$STAGE/images/"

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.2 (Dec 31, 2026): starts on newer KNULLI builds
+- All four apps: fixed the apps opening and closing straight away on KNULLI builds that have Python 3.14, such as recent TrimUI Brick Pro builds. The zips only had NumPy for Python 3.12. They now carry it for 3.12, 3.13 and 3.14, and the app unpacks the one that fits on first launch. The public KNULLI (Python 3.12) starts exactly as before. Copying the new zip over an old install works.
+- R36 family: NumPy for Python 3.14 is in the zip too.
+
 ## v0.7.1 (Dec 12, 2026): starts on newer PortMaster firmwares
 - All four apps: fixed the apps closing at launch on firmwares whose system libffi is newer than PortMaster's Python 3.11 runtime expects (log: `ImportError: libffi.so.7`), reported on an Anbernic RG35XX Pro. The engine no longer loads Python's ctypes at startup; only the optional SDL callback output uses it, and the default audio output never did.
 
